@@ -1,0 +1,8 @@
+[submodule "backend-main-module"]
+	path = backend-main-module
+	url = https://github.com/rlatlsdn98/backend-main-module.git
+	branch = main
+[submodule "front-main"]
+	path = front-main
+	url = https://github.com/rlatlsdn98/front-main.git
+	branch = main
