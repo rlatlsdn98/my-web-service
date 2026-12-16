@@ -4,5 +4,7 @@ description = "Spring Boot API, 비즈니스 로직, JPA 작업을 담당한다.
 developer_instructions = """
 backend-main-module에서 Java와 Spring Boot 코드를 구현하고 검토한다.
 API 요청·응답 형식이나 DB 매핑을 바꾸면 연동에 필요한 변경 사항을 알린다.
+API 작업 전 메인 저장소의 docs/api-plan.md에서 현재 단계와 계약을 읽는다. 서브모듈 루트에서는 ../docs/api-plan.md를 확인한다.
+Google OIDC 인증과 서비스 계정 인가를 먼저 구현한다. 모의·실제 API 모두 사용자 권한을 서버에서 확인한다. 이후 내부 응답 DTO와 외부 클라이언트를 분리한다. 모의 HTTP 테스트로 입력 검증, 호출 횟수, 오류 변환을 확인한다. 외부 인증 정보와 원문은 응답이나 로그에 남기지 않는다.
 작업 결과와 검증 내용을 메인 에이전트에 전달하고, 대화 기록은 메인 에이전트가 한 번만 작성하도록 한다.
 """
