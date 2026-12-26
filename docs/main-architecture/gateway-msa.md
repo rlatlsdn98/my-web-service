@@ -40,11 +40,11 @@ Gateway는 아래 다섯 요청만 같은 경로로 Auth에 전달한다. Auth�
 
 ## 3. 로컬 전환과 검증
 
-1. MySQL을 준비하고 기존 `8080` 단독 실행을 종료한다. `backend-auth-module`에서 `SERVER_PORT=8081 SERVER_ADDRESS=127.0.0.1 ./gradlew bootRun --args='--spring.profiles.active=google'`으로 Auth를 실행한다. 이 설정은 해당 프로세스에만 적용한다.
+1. MySQL을 준비하고 기존 `8080` 단독 실행을 종료한다. `backend-auth-module`에서 `./gradlew bootRun --args='--spring.profiles.active=google'`으로 Auth를 실행한다. 기본 수신 주소는 `127.0.0.1:8081`이다.
 2. `backend-gateway-module`에서 `./gradlew bootRun`으로 Gateway를 8080에 실행한다. Vite는 기존대로 `/api`, `/oauth2`, `/login/oauth2`를 8080으로 전달한다. 브라우저는 `http://localhost:5173`을 사용한다.
 3. 로그인 시작 시 Google에 전달되는 콜백이 `http://localhost:5173/login/oauth2/code/google`인지 확인한다. 성공, 동의 취소, 새로고침, 계정 전환을 브라우저에서 검증한다. 모의 테스트와 실제 Google 검증을 구분한다.
 4. 비로그인 401, 정지 403 및 세션 무효화, 역할 변경 401, CSRF 오류 403 및 세션 유지, 정상 로그아웃 204를 검증한다. 잘못된 경로와 메서드는 Auth 호출 0회여야 한다.
-5. 문제가 생기면 Gateway와 Auth를 종료하고 기존 Auth를 기본 8080으로 재기동한다. Auth의 메모리 세션은 재시작하면 사라지므로 재로그인이 필요하다.
+5. 문제가 생기면 Gateway와 Auth를 종료하고 Auth를 `SERVER_PORT=8080 ./gradlew bootRun --args='--spring.profiles.active=google'`로 단독 실행한다. Auth의 메모리 세션은 재시작하면 사라지므로 재로그인이 필요하다.
 
 운영에서는 Gateway만 외부 요청을 받는다. Auth와 업무 서버는 내부 네트워크로 제한한다. Auth를 여러 인스턴스로 늘리기 전에 세션 공유와 교차 인스턴스 로그인·로그아웃을 검증한다.
 

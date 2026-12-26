@@ -79,10 +79,12 @@ MySQL이 컨테이너 내부 3306 포트에서 연결을 받을 준비가 되면
 
 ```sh
 cd backend-auth-module
-./gradlew bootRun --args='--spring.profiles.active=google --server.port=8081 --server.address=127.0.0.1'
+./gradlew bootRun --args='--spring.profiles.active=google'
 ```
 
-Windows PowerShell에서는 `.\gradlew.bat bootRun --args='--spring.profiles.active=google --server.port=8081 --server.address=127.0.0.1'`을 사용합니다. 백엔드는 모듈 기준으로 `../.env`를 읽고, `google` 프로필에서 OAuth 클라이언트 설정을 불러옵니다.
+Windows PowerShell에서는 `.\gradlew.bat bootRun --args='--spring.profiles.active=google'`을 사용합니다. 백엔드는 모듈 기준으로 `../.env`를 읽고, `google` 프로필에서 OAuth 클라이언트 설정을 불러옵니다.
+
+Auth는 기본적으로 `127.0.0.1:8081`에서 실행됩니다. IntelliJ에서도 `google` 프로필을 사용합니다. `SERVER_ADDRESS` 또는 `SERVER_PORT`를 변경하면 Gateway의 `AUTH_BASE_URL`도 맞춰 주세요.
 
 **Gateway · 8080**
 
@@ -113,7 +115,7 @@ npm run dev
 | GET | `/api/auth/csrf` | 상태 변경 요청에 사용할 헤더 이름과 CSRF 토큰 반환 |
 | POST | `/api/auth/logout` | 유효한 세션과 CSRF 토큰을 확인하고 로그아웃 성공 시 본문 없이 204 반환 |
 
-인증 오류는 HTTP 상태와 함께 `code`, `message`, `traceId`를 반환합니다. `401 AUTH_REQUIRED`는 로그인이 필요한 경우입니다. `403 ACCESS_DENIED`는 계정 정지나 권한 부족, `403 CSRF_INVALID`는 CSRF 토큰이 없거나 일치하지 않는 경우입니다.
+인증 오류는 HTTP 상태와 함께 `code`, `message`, `traceId`를 반환합니다. `401 AUTH_REQUIRED`는 로그인이 필요한 경우입니다. `403 ACCESS_DENIED`는 계정 정지나 권한 부족, `403 CSRF_INVALID`는 CSRF 토큰이 없거나 일치하지 않는 경우입니다. `503 AUTH_UNAVAILABLE`이면 Auth가 실행 중인지, Gateway의 연결 주소와 Auth의 실제 수신 주소가 같은지 확인하세요.
 
 ## 테스트
 
