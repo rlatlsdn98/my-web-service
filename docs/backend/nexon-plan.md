@@ -1,6 +1,6 @@
 # Nexon 캐릭터 조회 실습 계획
 
-[Google 로그인 및 접근 제어](api-plan.md) 검증을 마친 뒤 진행할 후보 실습이다. A~C는 이 실습 내부의 단계다.
+[국내 서비스 우선 연동](../main-architecture/proj-plan.md) 이후 진행할 후보 실습이다. [공통 인증 및 접근 제어](api-plan.md)를 적용한다. A~C는 이 실습 내부의 단계다.
 
 ## Nexon 조회 계약
 

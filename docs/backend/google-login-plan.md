@@ -2,7 +2,7 @@
 
 2026-12-23 · 구현 중 · 작업 브랜치 `feature/google-login`
 
-[전체 로드맵](../proj-plan.md) · [프론트·백엔드 공통 API 계약](../api-plan.md) · [실행 환경](../../README.md)
+[전체 로드맵](../main-architecture/proj-plan.md) · [프론트·백엔드 공통 API 계약](api-plan.md) · [실행 환경](../../README.md)
 
 ## 1. 목표와 결정할 사항
 
@@ -112,7 +112,7 @@ Vue 3, Spring Boot 4.1.3, Java 21, MySQL 8.4를 사용한다. 로그인, 내 정
 
 ### 3.5 남은 백엔드 작업 순서
 
-[Vue 로그인 연동](../frontend/google-login-plan.md) 후 [공통 응답 규칙](../api-plan.md)에 맞게 아래 작업을 진행한다.
+[Vue 로그인 연동](../frontend/google-login-plan.md) 후 [공통 응답 규칙](api-plan.md)에 맞게 아래 작업을 진행한다.
 
 1. [x] 로그아웃 구현과 모의 인증 검증을 완료했다. 로그인 상태에서 CSRF 누락·불일치 시 403과 세션 유지, 정상 로그아웃 시 204와 세션 무효화, 이후 내 정보 401을 확인했다. 비로그인 상태에서 CSRF 오류가 401로 반환되는 차이는 공통 오류 단계에서 확인한다.
 2. [ ] ErrorCode에 HTTP 상태, 코드, 공개 메시지를 정의하고 ErrorResponse에 code, message, traceId를 담는다. 응답과 로그에 같은 추적 ID를 사용한다.

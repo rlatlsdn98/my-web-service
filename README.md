@@ -125,11 +125,12 @@ npm run build
 
 ## 개발 문서
 
-- [프로젝트 목표와 로드맵](docs/proj-plan.md)
-- [API 계약과 오류 응답 규칙](docs/api-plan.md)
+- [프로젝트 목표와 로드맵](docs/main-architecture/proj-plan.md)
+- [API 계약과 오류 응답 규칙](docs/backend/api-plan.md)
 - [Google 로그인 백엔드 설계](docs/backend/google-login-plan.md)
 - [Vue 로그인 연동](docs/frontend/google-login-plan.md)
-- [다음 단계 · Nexon 캐릭터 조회 계획](docs/nexon-plan.md)
+- [Gateway 전환 계획](docs/main-architecture/gateway-msa.md)
+- [첫 독립 서비스 · 카카오 장소 검색 계획](docs/backend/place-plan.md)
 
 ## 서브모듈 업데이트
 

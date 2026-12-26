@@ -1,6 +1,6 @@
 # DevLab API 개발 계획
 
-2026-12-24 · [전체 로드맵](proj-plan.md) · [Google 로그인 백엔드 상세 계획](backend/google-login-plan.md) · [Vue 로그인 연동](frontend/google-login-plan.md) · [Google 로그인 시퀀스](google-api-auth-sequence.drawio)
+2026-12-26 · [전체 로드맵](../main-architecture/proj-plan.md) · [Google 로그인 백엔드 상세 계획](google-login-plan.md) · [Vue 로그인 연동](../frontend/google-login-plan.md) · [Google 로그인 시퀀스](../api-flow-sequnce/google-api-auth-sequence.drawio.pdf)
 
 ## 1. 먼저 구현할 사용자 흐름
 
@@ -53,15 +53,12 @@
 | 권한 부족 또는 정지 | 403 | ACCESS_DENIED | 접근 거부 안내, 자동 로그인 반복 금지 |
 | CSRF 누락 또는 불일치 | 403 | CSRF_INVALID | 토큰 갱신 후 사용자에게 재시도 안내, 자동 재전송 금지 |
 
-## 4. 구현 순서와 담당
+## 4. 구현 현황과 다음 작업
 
-- [ ] **공통** — 로컬 콜백 URL을 정한다. Google 웹 클라이언트를 준비한다. 클라이언트 비밀값은 서버 환경에만 둔다.
-- [ ] **DB** — Flyway로 users 테이블을 추가한다. 내부 PK와 별도로 issuer와 subject에 대소문자를 구분하는 복합 유일성 제약을 둔다. 검증한 이메일, 표시 이름, 역할, 상태, 생성·최근 로그인 시각을 관리한다. 이메일로 계정을 자동 병합하지 않는다. 로그인만을 위해 Google 토큰을 DB에 보관하지 않는다.
-- [x] **Backend** — Google 로그인 성공·실패 처리, 중복 가입 방지, 내 정보 조회와 CSRF 토큰 발급을 구현했다.
-- [x] **Backend** — 세션 로그아웃을 구현했다. 모의 인증에서 토큰 오류 403, 정상 로그아웃 204, 이후 내 정보 401을 검증했다.
-- [ ] **Frontend** — [Vue 로그인 실습](frontend/google-login-plan.md)을 우선 진행한다. 기존 응답 상태를 기준으로 로그인, 세션 복원, 프로필, 로그아웃 및 라우트 보호를 연결한다.
-- [ ] **Backend** — [백엔드 작업 순서](backend/google-login-plan.md)에 따라 공통 오류 처리와 보호 요청별 계정 재검증을 구현한다.
-- [ ] **통합** — Vue 공통 오류 처리를 적용하고 실제 로그인부터 로그아웃까지 브라우저에서 검증한다. 이후 API마다 백엔드 구현 → 자동 테스트 → Vue 연동 → 브라우저 확인을 반복한다.
+- [x] **기존 서버** — Google OIDC 로그인, Flyway 사용자 테이블, 중복 가입 방지와 계정 재검증을 구현했다. [백엔드 설계](google-login-plan.md)를 참고한다.
+- [x] **프론트엔드** — [Vue 로그인 연동](../frontend/google-login-plan.md)에서 세션 복원, 프로필, 로그아웃, 라우트 보호와 인증 오류 표시를 구현했다.
+- [ ] **Gateway 전환** — 내부 계정 API를 분리하고 아래 기준을 새 구조에서 다시 검증한다.
+- [ ] **장소 검색** — [장소 서비스](place-plan.md)의 모의 구현, 자동 테스트, Vue 목록과 지도, 실제 키 검증 순으로 진행한다.
 
 ## 5. 후속 API로 넘어가는 조건
 
@@ -73,7 +70,7 @@
 | 계정 A에서 로그아웃 후 B 로그인 | 이전 세션은 무효이며 B에게 A의 정보가 보이지 않는다. |
 | 브라우저·빌드 | Vue 빌드와 Gradle 테스트가 통과하고 실제 로그인부터 로그아웃까지 동작한다. |
 
-위 조건을 충족한 뒤 [Nexon 실습](nexon-plan.md) 등 한 가지를 선택한다. 서비스 사용자 인증은 재사용한다. Nexon 제공자 키, Calendar·Drive 권한 동의 등 외부 서비스별 인증은 해당 기능 도입 시 따로 구현한다.
+위 조건을 충족한 뒤 [Gateway 기반 MSA 전환](../main-architecture/gateway-msa.md)을 먼저 검증하고 [카카오 장소 검색](place-plan.md)을 첫 독립 서비스로 연결한다. 이후 카카오 로그인, 토스페이먼츠 테스트 결제, 카카오 알림톡 순으로 진행한다. [Nexon 조회](nexon-plan.md)는 후속 실습으로 유지한다.
 
 설계 참고 자료는 [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect), [Spring Security OAuth2 Login](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/core.html), [세션 관리](https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html), [CSRF](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html)다.
 

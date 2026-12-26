@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="title desc">
+  <title id="title">DevLab Gateway 기반 MSA 목표 구조</title>
+  <desc id="desc">브라우저는 Gateway에만 연결한다. Gateway는 Google 로그인을 처리하고 계정 서비스에서 상태를 확인한다. 권한 검사를 통과한 요청만 장소 서비스로 전달한다.</desc>
+  <defs>
+    <marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#465caa"/></marker>
+    <marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#007568"/></marker>
+    <style>
+      text{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;fill:#20304c;font-size:17px}
+      .tag{font-size:14px;font-weight:700;letter-spacing:1px;fill:#465caa}
+      .head{font-size:22px;font-weight:700}
+      .sub{fill:#4c607b;font-size:16px}
+      .white{fill:white}
+      .box{fill:#fff;stroke:#cbd5e5;stroke-width:1.5}
+      .line{fill:none;stroke:#465caa;stroke-width:2.5;marker-end:url(#blue)}
+      .call{fill:none;stroke:#007568;stroke-width:2.5;marker-end:url(#green)}
+    </style>
+  </defs>
+  <rect width="1280" height="760" fill="#f7f9fd"/>
+  <text x="42" y="40" class="tag">DEVLAB   /   MSA DESIGN     •     목표 구조</text>
+  <text x="40" y="84" style="font-size:32px;font-weight:700">인증과 접근 권한을 한곳에서 관리하는 API Gateway</text>
+  <rect x="667" y="129" width="578" height="501" rx="20" fill="#e4f3f0" stroke="#88c5b9" stroke-dasharray="7 5"/>
+  <text x="693" y="165" class="tag" style="fill:#00695c">내부 서비스   /   외부 직접 접근 차단</text>
+  <rect class="box" x="341" y="129" width="280" height="82" rx="14"/>
+  <rect class="box" x="36" y="323" width="216" height="156" rx="14"/>
+  <rect x="341" y="290" width="280" height="312" rx="18" fill="#263d79"/>
+  <rect class="box" x="734" y="196" width="236" height="158" rx="14"/>
+  <rect class="box" x="1044" y="215" width="172" height="120" rx="14"/>
+  <rect class="box" x="734" y="422" width="236" height="158" rx="14"/>
+  <rect class="box" x="1044" y="657" width="172" height="72" rx="14"/>
+  <g text-anchor="middle">
+    <text x="481" y="164" class="head">Google OIDC</text>
+    <text x="481" y="190" class="sub">계정 인증 · 토큰 발급</text>
+    <text x="144" y="359" class="tag">01  /  WEB</text>
+    <text x="144" y="397" class="head">Vue · Pinia</text>
+    <text x="144" y="429" class="sub">로컬 Vite 5173</text>
+    <text x="144" y="453" class="sub">세션 쿠키 · CSRF</text>
+    <text x="481" y="326" class="tag" style="fill:#c2d4ff">02  /  단일 API 진입점</text>
+    <text x="481" y="366" class="head white">API Gateway</text>
+    <text x="481" y="394" class="white">Spring MVC · 8080</text>
+    <path d="M370 414H592" stroke="#677ba8"/>
+    <text x="481" y="451" class="white">Google 로그인 · 콜백</text>
+    <text x="481" y="485" class="white">세션 · CSRF · 로그아웃</text>
+    <text x="481" y="519" class="white">경로·메서드별 권한 검사</text>
+    <text x="481" y="553" class="white">라우팅 · 요청 ID</text>
+    <text x="852" y="230" class="tag">03  /  ACCOUNT</text>
+    <text x="852" y="264" class="head">계정 서비스 · 8081</text>
+    <text x="852" y="298" class="sub">가입 · 사용자 정보 갱신</text>
+    <text x="852" y="324" class="sub">계정 상태 · 현재 역할 조회</text>
+    <text x="1130" y="265" class="head">MySQL</text>
+    <text x="1130" y="297" class="sub">users · Flyway</text>
+    <text x="852" y="456" class="tag">04  /  PLACES</text>
+    <text x="852" y="491" class="head">장소 서비스 · 8082</text>
+    <text x="852" y="524" class="sub">키워드 검색 · 입력 검증</text>
+    <text x="852" y="550" class="sub">모의 클라이언트 또는 실연동</text>
+    <text x="1130" y="700" class="head">카카오 로컬 API</text>
+    <path class="line" d="M252 399H337"/>
+    <text x="296" y="385" class="sub">요청</text>
+    <path class="line" d="M481 290V215"/>
+    <text x="553" y="257" class="sub">코드 교환</text>
+    <path class="call" d="M621 351H681V274H730"/>
+    <text x="674" y="381" class="sub">계정 확인</text>
+    <path class="call" d="M970 274H1040"/>
+    <path class="call" d="M621 507H730"/>
+    <text x="676" y="490" class="sub">허용 시</text>
+    <path class="line" d="M970 507H1130V653"/>
+    <text x="1130" y="487" class="sub">실연동 시에만</text>
+  </g>
+  <text x="40" y="668" class="tag">요청 흐름</text>
+  <text x="40" y="697">Gateway는 보호 요청마다 계정을 확인하고, 허용된 요청만 내부 서비스로 보냅니다.</text>
+  <text x="40" y="724" class="sub">초록색은 내부 호출입니다. 응답과 브라우저의 Google 리디렉션은 생략했습니다.</text>
+</svg>

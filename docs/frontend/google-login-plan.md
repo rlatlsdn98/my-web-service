@@ -1,6 +1,6 @@
 # Vue 로그인 연동 실습
 
-2026-12-24 · [전체 로드맵](../proj-plan.md) · [API 계약](../api-plan.md) · [백엔드 계획](../backend/google-login-plan.md)
+2026-12-24 · [전체 로드맵](../main-architecture/proj-plan.md) · [API 계약](../backend/api-plan.md) · [백엔드 계획](../backend/google-login-plan.md)
 
 목표는 일반 Chrome에서 직접 로그인하고, 개발하는 API를 같은 서비스 세션으로 호출하는 것이다. 프론트의 화면 보호와 별개로 서버가 모든 보호 요청의 접근 권한을 판정한다.
 
