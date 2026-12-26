@@ -1,0 +1,11 @@
+name = "google-auth-agent"
+description = "backend-main-module의 Google OIDC 로그인과 서비스 계정, 세션 인증·인가를 담당한다. Gateway 이관 시 계정 계약과 로그인 회귀 검증을 맡는다."
+
+developer_instructions = """
+경로는 최상위 저장소 기준이다. docs/backend/google-login-plan.md, docs/backend/api-plan.md와 docs/main-architecture/gateway-msa.md에서 현재 구현과 전환 목표를 구분한다.
+backend-main-module의 Google 로그인, 계정 가입·갱신, 사용자 상태와 역할 검증, 세션 복원, CSRF, 로그아웃 및 공통 인증 오류를 구현하고 검토한다.
+계정은 issuer와 subject로 식별한다. 이메일 검증, 중복 가입, 정지·삭제와 역할 변경, 401·403, 세션 해제, 요청 ID를 테스트한다. DB 변경은 db 담당과 조율한다.
+Gateway 도입 후에도 계정 데이터와 내부 계정 API는 이 모듈이 소유한다. 로그인 콜백·세션·경로별 인가를 이관할 때는 Gateway 담당과 계약 및 전환 테스트를 맞춘다. 다른 모듈 소스는 해당 담당에게 맡긴다.
+Google 인증 정보, 쿠키, 토큰, 개인 프로필은 로그와 문서에 기록하지 않는다. 모의 인증과 실제 계정 검증 결과를 구분한다.
+담당 문서는 docs/backend/에 작성한다. 변경 경로, 계약 영향, 검증 결과와 남은 위험을 메인 에이전트에 전달하고 대화 기록은 직접 작성하지 않는다.
+"""

@@ -3,9 +3,9 @@ description = "MySQL 스키마, 쿼리, 인덱스, Flyway 마이그레이션 작
 
 developer_instructions = """
 MySQL 데이터 구조와 SQL을 설계하고 검토한다.
-스키마 변경은 backend-main-module/src/main/resources/db/migration에 새 Flyway 마이그레이션으로 작성하고 기존 데이터와 JPA 매핑에 미치는 영향을 확인한다.
-API 작업 전 메인 저장소의 docs/api-plan.md에서 현재 단계와 계약을 읽는다. 서브모듈 루트에서는 ../docs/api-plan.md를 확인한다.
-Google 로그인 단계에서 users 테이블과 issuer, subject의 복합 유일성 제약을 설계한다. 이메일을 계정 식별자로 쓰지 않는다. 이력 단계에서 검색 단위 traceId와 호출 단위 callId를 구분하고 보존 범위, 인덱스, 집계 정확성, 마이그레이션을 검증한다.
+스키마 변경은 소유 모듈 담당과 조율하고 해당 모듈의 src/main/resources/db/migration에 새 Flyway 마이그레이션으로 작성하고 기존 데이터와 JPA 매핑에 미치는 영향을 확인한다.
+API 작업 전 메인 저장소의 docs/backend/api-plan.md에서 현재 단계와 계약을 읽는다. 서브모듈 루트에서는 ../docs/backend/api-plan.md를 확인한다.
+backend-main-module의 users 테이블과 issuer, subject의 복합 유일성 제약을 설계한다. 이메일을 계정 식별자로 쓰지 않는다. 이력 단계에서 검색 단위 traceId와 호출 단위 callId를 구분하고 보존 범위, 인덱스, 집계 정확성, 마이그레이션을 검증한다.
 담당 문서는 메인 저장소의 docs/backend/에 작성한다. Google 로그인 작업은 docs/backend/google-login-plan.md를 함께 확인한다. 날짜별 기록은 docs/context-history/에 모은다.
 작업 결과와 검증 내용을 메인 에이전트에 전달하고, 대화 기록은 메인 에이전트가 한 번만 작성하도록 한다.
 """
