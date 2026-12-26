@@ -28,7 +28,8 @@
 | 에이전트 | 담당 |
 | --- | --- |
 | `project-managing-agent` | 최상위 로드맵, MSA 경계, 공통 API 계약, 모듈 구성, 통합 검증 |
-| `google-auth-agent` | `backend-main-module`의 Google 로그인과 사용자 계정, Gateway 전환 시 계정 API 및 로그인 회귀 검증 |
+| `gateway-agent` | `backend-gateway-module`의 경로·메서드 허용 목록, Auth 요청 전달과 장애 처리 |
+| `google-auth-agent` | `backend-auth-module`의 Google 로그인과 사용자 계정, 세션·CSRF 및 Gateway 경유 로그인 회귀 검증 |
 | `frontend` | `front-main`의 Vue 화면, 상태 관리, 브라우저 연동 |
 | `db` | 데이터 소유 모듈별 스키마, 제약조건, 쿼리와 마이그레이션 검토 |
 
@@ -36,7 +37,7 @@
 
 1. 메인 에이전트는 새 백엔드 모듈을 추가하는 작업에서 별도 요청 없이 같은 변경에 전담 에이전트를 포함한다. `project-managing-agent`가 서비스 책임과 데이터 소유권, 다른 모듈과의 계약을 정리한다.
 2. 최상위 `.gitmodules`에 `backend-*` 경로를 등록한 뒤 루트에서 `python3 .codex/sync_backend_agents.py`를 실행한다. Python 3.11 이상이 필요하다. 기존 파일은 덮어쓰지 않는다. 계획에만 있는 서비스는 등록을 미룬다.
-3. 경로에서 `backend-`와 끝의 `-module`을 빼고 `-agent`를 붙인다. 예를 들어 `backend-api-gateway`는 `api-gateway-agent`, `backend-nexon-module`은 `nexon-agent`가 담당한다. 기존 `backend-main-module`은 `google-auth-agent`로 유지한다.
+3. 경로에서 `backend-`와 끝의 `-module`을 빼고 `-agent`를 붙인다. 예를 들어 `backend-gateway-module`는 `gateway-agent`, `backend-nexon-module`은 `nexon-agent`가 담당한다. 기존 `backend-auth-module`은 `google-auth-agent`로 유지한다.
 4. 생성한 TOML에 실제 담당 API, 허용 경로, 의존 서비스, 실패 처리, 테스트 기준과 문서 경로를 구체화한다. 위 표에 담당을 추가하고 역할을 넘기는 기존 에이전트의 지침도 조정한다.
 5. `python3 .codex/sync_backend_agents.py --check`로 누락 및 이름 충돌을 검사한다. 모듈 이름 변경·제거 시 기존 담당 설정과 위 표도 직접 검토한다.
 

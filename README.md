@@ -20,10 +20,11 @@ Google이 사용자를 인증하면 DevLab이 서비스 이용 가능 여부를 
 | 구성 요소 | 기술 | 역할 |
 | --- | --- | --- |
 | [프론트엔드](https://github.com/rlatlsdn98/front-main) | Vue 3, TypeScript, Vite, Vue Router, Pinia, Axios | 로그인 화면, 프로필, 라우트 보호, 오류 안내 |
-| [백엔드](https://github.com/rlatlsdn98/backend-main-module) | Java 21, Spring Boot 4.1, Spring Security, OAuth2 Client, Spring Data JPA | Google OpenID Connect 인증, 서버 세션, 권한 검사 |
+| [Gateway](https://github.com/rlatlsdn98/backend-gateway-module) | Java 21, Spring Cloud Gateway Server Web MVC | 인증 경로와 메서드 확인, Auth 요청 전달 |
+| [Auth](https://github.com/rlatlsdn98/backend-auth-module) | Java 21, Spring Boot 4.1, Spring Security, OAuth2 Client, Spring Data JPA | Google OpenID Connect 인증, 서버 세션, 권한 검사 |
 | [데이터베이스](docker-compose.yaml) | MySQL 8.4, Flyway, Docker Compose | 사용자 정보와 계정 상태 저장, 스키마 버전 관리 |
 
-로컬에서는 브라우저가 `http://localhost:5173`에 접속합니다. Vite가 `/api`, `/oauth2`, `/login/oauth2` 요청을 Spring Boot로 전달합니다. 백엔드는 Google과 인증 코드를 교환하고 MySQL에서 서비스 계정을 확인한 뒤 세션을 발급합니다.
+로컬에서는 브라우저가 `http://localhost:5173`에 접속합니다. Vite가 `/api`, `/oauth2`, `/login/oauth2` 요청을 Gateway(8080)에 전달하고 Gateway가 허용된 요청만 Auth(8081)로 전달합니다. 백엔드는 Google과 인증 코드를 교환하고 MySQL에서 서비스 계정을 확인한 뒤 세션을 발급합니다.
 
 ## 로컬 실행
 
@@ -31,7 +32,7 @@ Git, Docker Compose, JDK 21, npm과 Node.js가 필요합니다. Node.js는 22.x 
 
 ### 1. 저장소 복제
 
-최상위 저장소가 백엔드와 프론트엔드를 Git 서브모듈로 관리하므로 두 모듈을 함께 받습니다.
+Gateway, Auth와 프론트엔드는 각각 독립된 Git 저장소입니다.
 
 ```sh
 git clone --recurse-submodules https://github.com/rlatlsdn98/my-web-service.git
@@ -72,16 +73,25 @@ MySQL이 컨테이너 내부 3306 포트에서 연결을 받을 준비가 되면
 
 ### 4. 백엔드와 프론트엔드 실행
 
-저장소 루트에서 터미널 두 개를 열고 각각 실행합니다.
+저장소 루트에서 터미널 세 개를 열고 각각 실행합니다.
 
-**백엔드 · 8080**
+**Auth · 8081**
 
 ```sh
-cd backend-main-module
-./gradlew bootRun --args='--spring.profiles.active=google'
+cd backend-auth-module
+./gradlew bootRun --args='--spring.profiles.active=google --server.port=8081 --server.address=127.0.0.1'
 ```
 
-Windows PowerShell에서는 `.\gradlew.bat bootRun --args='--spring.profiles.active=google'`을 사용합니다. 백엔드는 모듈 기준으로 `../.env`를 읽고, `google` 프로필에서 OAuth 클라이언트 설정을 불러옵니다.
+Windows PowerShell에서는 `.\gradlew.bat bootRun --args='--spring.profiles.active=google --server.port=8081 --server.address=127.0.0.1'`을 사용합니다. 백엔드는 모듈 기준으로 `../.env`를 읽고, `google` 프로필에서 OAuth 클라이언트 설정을 불러옵니다.
+
+**Gateway · 8080**
+
+```sh
+cd backend-gateway-module
+./gradlew bootRun
+```
+
+Auth 기본 연결 주소는 `http://127.0.0.1:8081`이며 `AUTH_BASE_URL`로 변경할 수 있습니다. Gateway는 DB와 Google 인증 설정을 읽지 않습니다.
 
 **프론트엔드 · 5173**
 
@@ -111,7 +121,7 @@ npm run dev
 
 ```sh
 # 백엔드 테스트와 빌드
-cd backend-main-module
+cd backend-auth-module
 ./gradlew clean build
 ```
 
@@ -129,7 +139,7 @@ npm run build
 - [API 계약과 오류 응답 규칙](docs/backend/api-plan.md)
 - [Google 로그인 백엔드 설계](docs/backend/google-login-plan.md)
 - [Vue 로그인 연동](docs/frontend/google-login-plan.md)
-- [Gateway 전환 계획](docs/main-architecture/gateway-msa.md)
+- [Gateway와 Auth 설계](docs/main-architecture/gateway-msa.md)
 - [첫 독립 서비스 · 카카오 장소 검색 계획](docs/backend/place-plan.md)
 
 ## 서브모듈 업데이트

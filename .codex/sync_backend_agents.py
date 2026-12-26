@@ -22,7 +22,7 @@ def module_roles():
         if not re.fullmatch(r"backend-[a-z0-9]+(-[a-z0-9]+)*", path):
             raise SystemExit(f"지원하지 않는 백엔드 경로: {path}")
         slug = path.removeprefix("backend-").removesuffix("-module")
-        name = "google-auth-agent" if path == "backend-main-module" else slug + "-agent"
+        name = "google-auth-agent" if path == "backend-auth-module" else slug + "-agent"
         if name in roles or name == "project-managing-agent":
             raise SystemExit(f"담당 이름 충돌: {name} ({path})")
         roles[name] = path

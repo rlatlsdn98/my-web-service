@@ -36,7 +36,7 @@ Vue 3, Spring Boot 4.1.3, Java 21, MySQL 8.4를 사용한다. 로그인, 내 정
 - [ ] 개발용 Google Cloud 프로젝트에서 앱 이름, 외부(External) 대상 사용자 유형, 동의 화면과 필요한 테스트 사용자를 설정한다. OAuth 클라이언트 유형은 웹 애플리케이션으로 둔다.
 - [ ] 로컬 브라우저 주소를 `http://localhost:5173`으로 통일한다. Google에 `http://localhost:5173/login/oauth2/code/google`을 승인된 리디렉션 URI로 등록한다. 포트·경로·끝 슬래시까지 일치시킨다.
 - [ ] [Vite 설정](../../front-main/vite.config.ts)에 기존 `/api`와 함께 `/oauth2`, `/login/oauth2`를 프록시한다. 세 경로 모두 내부 서버 `http://127.0.0.1:8080`으로 보낸다. 프론트의 `/login` 화면은 Vue가 처리한다.
-- [ ] [Gradle 설정](../../backend-main-module/build.gradle)에 `org.springframework.boot:spring-boot-starter-security-oauth2-client`를 추가한다. 버전은 Boot 의존성 관리에 맡긴다.
+- [ ] [Gradle 설정](../../backend-auth-module/build.gradle)에 `org.springframework.boot:spring-boot-starter-security-oauth2-client`를 추가한다. 버전은 Boot 의존성 관리에 맡긴다.
 - [ ] 등록 ID는 `google`, 범위는 `openid email profile`로 제한한다. 아래 환경변수 이름만 .env.example에 남기고 실제 값은 로컬 비공개 설정 또는 배포 환경에 넣는다.
 
 | 서버 설정 이름 제안 | 용도 |
@@ -49,7 +49,7 @@ Vue 3, Spring Boot 4.1.3, Java 21, MySQL 8.4를 사용한다. 로그인, 내 정
 
 ### 3.2 사용자 테이블과 동시 가입 처리
 
-[현재 설정](../../backend-main-module/src/main/resources/application.yaml)의 Flyway와 Hibernate validate를 유지한다. 구현 직전에 마이그레이션 버전을 확인해 비어 있다면 `src/main/resources/db/migration/V1__create_users.sql`을 작성한다.
+[현재 설정](../../backend-auth-module/src/main/resources/application.yaml)의 Flyway와 Hibernate validate를 유지한다. 구현 직전에 마이그레이션 버전을 확인해 비어 있다면 `src/main/resources/db/migration/V1__create_users.sql`을 작성한다.
 
 | users 컬럼 | MySQL 타입 제안 | 저장 규칙 |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Vue 3, Spring Boot 4.1.3, Java 21, MySQL 8.4를 사용한다. 로그인, 내 정
 
 ### 3.3 Spring Boot 구성
 
-패키지 기준은 `backend-main-module/src/main/java/swkim/mainmodule`이다.
+패키지 기준은 `backend-auth-module/src/main/java/swkim/mainmodule`이다.
 
 | 구현 단위 제안 | 책임 |
 | --- | --- |

@@ -10,7 +10,7 @@
 4. 이용 가능한 계정에 세션을 발급한다. Vue는 내 정보를 다시 조회하고 원래 요청한 내부 화면이나 대시보드로 이동한다.
 5. 로그아웃하거나 세션이 만료되면 사용자별 화면 데이터를 비우고 다시 로그인을 안내한다. 서비스 로그아웃은 Google 계정 전체의 로그아웃과 분리한다.
 
-**확정된 방향**은 Google 계정으로 서비스 접근을 관리한 뒤 다른 API를 하나씩 개발하는 것이다. 아래 세션 방식과 경로, 로그인 대상과 공개 자동 가입 외의 계정 정책은 구현 제안이다.
+**확정된 방향**은 Google 계정으로 서비스 접근을 관리한 뒤 다른 API를 하나씩 개발하는 것이다. Gateway가 공개 경로를 관리하고 Auth가 소셜 로그인과 사용자 관리를 전담한다.
 
 ## 2. 접근 정책에서 정할 사항
 
@@ -23,7 +23,9 @@
 
 로그인 성공과 서비스 접근 허가는 별도로 판정한다. 첫 로그인 사용자를 자동으로 관리자로 승격하지 않는다.
 
-## 3. 공통 API와 세션 제안
+## 3. 공통 API와 세션
+
+[독립 Gateway](../main-architecture/gateway-msa.md)는 아래 첫 다섯 요청을 기존 Auth 서버에 같은 메서드와 경로로 전달한다. 나머지 경로는 별도 등록 전까지 전달하지 않는다.
 
 | 요청 | 접근 범위 | 기대 결과 |
 | --- | --- | --- |
@@ -32,14 +34,16 @@
 | GET /api/auth/me | 로그인 사용자 | 200과 본인의 표시 이름, 이메일, 역할. 세션 없음은 401 |
 | GET /api/auth/csrf | 공개 | 상태 변경 요청용 CSRF 토큰 제공 |
 | POST /api/auth/logout | 유효한 세션과 CSRF 토큰 | 세션 무효화 후 204 |
-| /api/admin/** | 활성 관리자만 | 일반 사용자 403. 관리 API는 후속 범위 |
-| 그 외 실습 API | 활성 사용자만 | 미인증 401, 권한 부족 403. 모의 조회에도 동일하게 적용 |
+| /api/admin/** | 현재 모두 거부 | 향후 메서드별 관리자 권한 적용 |
+| 명시적으로 등록한 실습 API | 활성 사용자만 | 미인증 401, 권한 부족 403. 모의 조회에도 동일하게 적용 |
 
-- 브라우저 기반 MVP에는 Spring Security OAuth2 Client의 OpenID Connect와 서버 세션을 제안한다. 로그인 범위는 openid, email, profile로 제한한다. Gmail 메일 읽기·발송은 범위 밖이다.
-- 개발 중에는 Vue와 같은 출처에서 /api, /oauth2, /login/oauth2 요청을 백엔드로 전달한다. 브라우저 호스트를 통일하고 실제 콜백 URL과 Google 등록값을 일치시킨다.
+- 브라우저 기반 MVP에는 Spring Security OAuth2 Client의 OpenID Connect와 서버 세션을 사용한다. 로그인 범위는 openid, email, profile로 제한한다. Gmail 메일 읽기·발송은 범위 밖이다.
+- 개발 중에는 Vue와 같은 출처에서 /api, /oauth2, /login/oauth2 요청을 Vite에서 Gateway(8080)로 전달한다. Auth는 통합 실행 시 8081을 사용한다. 브라우저 호스트를 통일하고 실제 콜백 URL과 Google 등록값을 일치시킨다.
 - API 인증 실패는 로그인 HTML 대신 JSON으로 응답한다. Vue는 401과 403을 구분하고 로그인 실패·동의 취소 시 자동 재시도를 반복하지 않는다.
 - 로그인 시 세션 ID를 갱신하고 세션 쿠키에 HttpOnly, 운영 환경에서 Secure를 적용한다. 로그인·로그아웃 후 CSRF 토큰을 다시 받는다. 세션 만료 후 이전 화면의 민감한 데이터를 지운다.
 - 서버에서 매 요청마다 계정 활성 상태와 권한을 확인한다. 사용자별 데이터는 인증된 내부 ID로 제한한다. 정지 상태가 되면 기존 세션으로도 접근하지 못해야 한다.
+
+미등록 `/api/**`와 `/internal/**`는 기본 거부한다. 소셜 계정은 기존 `users`의 `(issuer, subject)`별로 독립적이며 이메일로 병합하지 않는다. 별도 계정 연결 API나 연결 테이블은 두지 않는다.
 
 ### 3.1 공통 응답 규칙 확정 (2026-12-23)
 
@@ -49,6 +53,7 @@
 
 | 상황 | HTTP | code | Vue 처리 |
 | --- | --- | --- | --- |
+| Auth 연결 실패 | 503 | AUTH_UNAVAILABLE | 통신 오류와 요청 ID 표시 |
 | 인증 필요 | 401 | AUTH_REQUIRED | 사용자 캐시를 비우고 로그인 안내 |
 | 권한 부족 또는 정지 | 403 | ACCESS_DENIED | 접근 거부 안내, 자동 로그인 반복 금지 |
 | CSRF 누락 또는 불일치 | 403 | CSRF_INVALID | 토큰 갱신 후 사용자에게 재시도 안내, 자동 재전송 금지 |
@@ -57,7 +62,7 @@
 
 - [x] **기존 서버** — Google OIDC 로그인, Flyway 사용자 테이블, 중복 가입 방지와 계정 재검증을 구현했다. [백엔드 설계](google-login-plan.md)를 참고한다.
 - [x] **프론트엔드** — [Vue 로그인 연동](../frontend/google-login-plan.md)에서 세션 복원, 프로필, 로그아웃, 라우트 보호와 인증 오류 표시를 구현했다.
-- [ ] **Gateway 전환** — 내부 계정 API를 분리하고 아래 기준을 새 구조에서 다시 검증한다.
+- [ ] **Gateway** — Auth까지의 쿠키, 리디렉션, CSRF와 접근 정책을 아래 기준으로 회귀 검증한다.
 - [ ] **장소 검색** — [장소 서비스](place-plan.md)의 모의 구현, 자동 테스트, Vue 목록과 지도, 실제 키 검증 순으로 진행한다.
 
 ## 5. 후속 API로 넘어가는 조건
@@ -70,7 +75,7 @@
 | 계정 A에서 로그아웃 후 B 로그인 | 이전 세션은 무효이며 B에게 A의 정보가 보이지 않는다. |
 | 브라우저·빌드 | Vue 빌드와 Gradle 테스트가 통과하고 실제 로그인부터 로그아웃까지 동작한다. |
 
-위 조건을 충족한 뒤 [Gateway 기반 MSA 전환](../main-architecture/gateway-msa.md)을 먼저 검증하고 [카카오 장소 검색](place-plan.md)을 첫 독립 서비스로 연결한다. 이후 카카오 로그인, 토스페이먼츠 테스트 결제, 카카오 알림톡 순으로 진행한다. [Nexon 조회](nexon-plan.md)는 후속 실습으로 유지한다.
+[Gateway와 Auth 구성](../main-architecture/gateway-msa.md)에서 위 조건을 검증하고 [카카오 장소 검색](place-plan.md)을 첫 독립 업무 서비스로 연결한다. 이후 카카오 로그인, 토스페이먼츠 테스트 결제, 카카오 알림톡 순으로 진행한다. [Nexon 조회](nexon-plan.md)는 후속 실습으로 유지한다.
 
 설계 참고 자료는 [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect), [Spring Security OAuth2 Login](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/core.html), [세션 관리](https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html), [CSRF](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html)다.
 
