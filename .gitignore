@@ -6,3 +6,28 @@
 .DS_Store
 Thumbs.db
 *.log
+
+# Local credentials and OAuth exports
+client_secret*.json
+credentials.json
+token.json
+*-firebase-adminsdk-*.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local HTTP sessions and request captures
+http-client.private.env.json
+.http-client/
+*.har
+cookies.txt
+
+# Local database backups (keep Flyway migrations tracked)
+*.dump
+*.sql.gz
+dump*.sql
+backup*.sql
